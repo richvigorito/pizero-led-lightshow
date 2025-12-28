@@ -1,0 +1,7 @@
+# Packer build variables
+# Copy this to terraform.auto.pkrvars.hcl and customize
+
+wifi_ssid     = "YOUR_WIFI_SSID"
+wifi_password = "YOUR_WIFI_PASSWORD"
+hostname      = "pizero-lightshow"
+user_password = "ChangeMe123!"  # CHANGE THIS!

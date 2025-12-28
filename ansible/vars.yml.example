@@ -1,0 +1,21 @@
+# Ansible deployment variables
+# Copy this to vars.yml and customize
+
+---
+# Application settings
+app_dir: /opt/led-lightshow
+app_repo: https://github.com/YOUR_USERNAME/pizero-led-app.git  # Change to your repo URL
+
+# MQTT Configuration
+mqtt_broker: localhost
+mqtt_topic: button-pressed
+
+# LED Configuration
+led_count: 60
+led_pin: 18
+led_brightness: 128
+
+# Network (if you want Ansible to configure network post-boot)
+# static_ip: 192.168.1.210/24
+# gateway: 192.168.1.1
+# dns_servers: "1.1.1.1 8.8.8.8"

@@ -1,0 +1,102 @@
+---
+- name: Deploy LED Lightshow Application
+  hosts: all
+  become: yes
+  
+  vars_files:
+    - vars.yml
+  
+  tasks:
+    - name: Install Python packages for LED control
+      pip:
+        name:
+          - paho-mqtt
+          - rpi_ws281x
+          - adafruit-circuitpython-neopixel
+          - PyYAML
+        state: present
+        break_system_packages: yes
+        executable: pip3
+    
+    - name: Install Git
+      apt:
+        name: git
+        state: present
+        update_cache: no
+    
+    - name: Clone or update LED lightshow application from Git
+      git:
+        repo: "{{ app_repo }}"
+        dest: "{{ app_dir }}"
+        version: master
+        force: yes
+      # Note: For local repo during Packer build, we'll copy instead
+      ignore_errors: yes
+    
+    - name: Ensure application directories exist
+      file:
+        path: "{{ item }}"
+        state: directory
+        mode: '0755'
+      loop:
+        - "{{ app_dir }}/logs"
+        - "{{ app_dir }}/sounds"
+    
+    - name: Generate sample sound files
+      shell: |
+        cd {{ app_dir }}
+        bash generate_sounds.sh
+      args:
+        creates: "{{ app_dir }}/sounds/red_pressed.wav"
+    
+    - name: Deploy systemd service
+      copy:
+        src: "{{ app_dir }}/systemd/led-lightshow.service"
+        dest: /etc/systemd/system/led-lightshow.service
+        remote_src: yes
+      notify: restart led-lightshow
+    
+    - name: Update systemd service with configuration
+      lineinfile:
+        path: /etc/systemd/system/led-lightshow.service
+        regexp: "^Environment={{ item.key }}="
+        line: "Environment={{ item.key }}={{ item.value }}"
+      loop:
+        - { key: 'MQTT_BROKER', value: '{{ mqtt_broker }}' }
+        - { key: 'MQTT_TOPIC', value: '{{ mqtt_topic }}' }
+        - { key: 'LED_COUNT', value: '{{ led_count }}' }
+        - { key: 'LED_PIN', value: '{{ led_pin }}' }
+      notify: restart led-lightshow
+    
+    - name: Configure Mosquitto
+      copy:
+        dest: /etc/mosquitto/conf.d/custom.conf
+        content: |
+          listener 1883
+          allow_anonymous true
+      notify: restart mosquitto
+    
+    - name: Enable and start Mosquitto service
+      systemd:
+        name: mosquitto
+        enabled: yes
+        state: started
+    
+    - name: Enable led-lightshow service
+      systemd:
+        name: led-lightshow
+        enabled: yes
+        daemon_reload: yes
+  
+  handlers:
+    - name: restart mosquitto
+      systemd:
+        name: mosquitto
+        state: restarted
+    
+    - name: restart led-lightshow
+      systemd:
+        name: led-lightshow
+        state: restarted
+        daemon_reload: yes
+

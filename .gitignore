@@ -1,0 +1,18 @@
+# Packer build variables (sensitive)
+terraform.auto.pkrvars.hcl
+
+# Ansible variables (sensitive)
+ansible/vars.yml
+ansible/inventory
+
+# Build artifacts
+packer/pizero-led-lightshow.img
+packer/output-*/
+packer/.packer.d/
+
+# Ansible
+ansible/*.retry
+
+# OS files
+.DS_Store
+*.swp
