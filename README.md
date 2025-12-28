@@ -1,4 +1,4 @@
-# Pi Zero LED Lightshow - Packer Build
+# Pi Zero LED Lightshow
 
 MQTT-controlled WS2812B LED strip project for Raspberry Pi Zero W.
 
@@ -168,11 +168,3 @@ ssh pi@192.168.1.210
 sudo journalctl -u led-lightshow -f
 sudo systemctl status led-lightshow
 ```
-
-## Best Practices
-
-1. **Never commit secrets** - Use `.gitignore` for `*.pkrvars.hcl` and `vars.yml`
-2. **Version control application** - Keep `pizero-led-app` in Git
-3. **Use environment variables** - Configure via `vars.yml` not hardcoded values
-4. **Iterate with Ansible** - Don't rebuild images for app changes
-5. **Test locally** - Run Ansible against live Pi for faster development
